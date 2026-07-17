@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片批量重命名工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: #fff;
+            margin-top: 12px;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress-container {
+            margin-top: 24px;
+            display: none;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 9999;
+            transition: transform 0.3s ease;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .browser-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .browser-warning.show {
+            display: block;
+        }
+
+        .browser-warning p {
+            color: #856404;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .folder-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .folder-info.show {
+            display: block;
+        }
+
+        .folder-info p {
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .folder-info .file-count {
+            font-weight: 600;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📷 图片批量处理</h1>
+            <p>批量重命名本地图片文件，安全可靠</p>
+        </div>
+
+        <div class="browser-warning" id="browserWarning">
+            <p>⚠️ 警告：本工具仅支持 Chromium 内核浏览器（如 Chrome、Edge）。当前浏览器可能无法正常使用文件操作功能。</p>
+        </div>
+
+        <div class="folder-info" id="folderInfo">
+            <p>已选择文件夹，共检测到 <span class="file-count" id="fileCount">0</span> 个图片文件</p>
+        </div>
+
+        <div class="form-group">
+            <label for="prefix">统一前缀</label>
+            <input type="text" id="prefix" placeholder="例如：photo、IMG、风景">
+        </div>
+
+        <button class="btn btn-primary" id="selectFolderBtn">选择文件夹</button>
+        <button class="btn btn-secondary" id="startBtn" disabled>开始处理</button>
+        <button class="btn btn-danger" id="stopBtn" disabled>恢复初始文件名</button>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">准备中...</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /**
+         * 图片批量重命名工具
+         * 仅支持 Chromium 内核浏览器（Chrome、Edge 等）
+         * 使用 File System Access API 实现本地文件操作
+         */
+
+        // DOM 元素
+        const browserWarning = document.getElementById('browserWarning');
+        const prefixInput = document.getElementById('prefix');
+        const selectFolderBtn = document.getElementById('selectFolderBtn');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const folderInfo = document.getElementById('folderInfo');
+        const fileCountSpan = document.getElementById('fileCount');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const toast = document.getElementById('toast');
+
+        // 状态变量
+        let folderHandle = null;
+        let imageFiles = [];
+        let renameMap = new Map();
+        let isProcessing = false;
+        let stopRequested = false;
+
+        // 允许的图片扩展名
+        const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
+
+        /**
+         * 显示 Toast 提示
+         * @param {string} message 提示消息
+         * @param {string} type 提示类型：success、error、warning、info
+         */
+        function showToast(message, type = 'info') {
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * 检查浏览器兼容性
+         */
+        function checkBrowserSupport() {
+            if (!window.showDirectoryPicker) {
+                browserWarning.classList.add('show');
+                return false;
+            }
+            return true;
+        }
+
+        /**
+         * 获取文件扩展名（小写）
+         * @param {string} filename 文件名
+         * @returns {string} 扩展名（包含点号）
+         */
+        function getFileExtension(filename) {
+            const lastDotIndex = filename.lastIndexOf('.');
+            if (lastDotIndex === -1) return '';
+            return filename.substring(lastDotIndex).toLowerCase();
+        }
+
+        /**
+         * 判断是否为图片文件
+         * @param {FileSystemFileHandle} fileHandle 文件句柄
+         * @returns {boolean} 是否为图片
+         */
+        function isImageFile(fileHandle) {
+            const ext = getFileExtension(fileHandle.name);
+            return ALLOWED_EXTENSIONS.includes(ext);
+        }
+
+        /**
+         * 转义正则表达式特殊字符
+         * @param {string} str 输入字符串
+         * @returns {string} 转义后的字符串
+         */
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        /**
+         * 判断文件名是否已包含指定前缀和序号格式
+         * @param {string} filename 文件名
+         * @param {string} prefix 前缀
+         * @returns {boolean} 是否已包含前缀和序号
+         */
+        function hasPrefixAndIndex(filename, prefix) {
+            const ext = getFileExtension(filename);
+            const nameWithoutExt = filename.substring(0, filename.length - ext.length);
+            const escapedPrefix = escapeRegex(prefix);
+            const pattern = new RegExp(`^${escapedPrefix}_\\d{2,}`);
+            return pattern.test(nameWithoutExt);
+        }
+
+        /**
+         * 验证前缀是否包含无效文件名字符
+         * @param {string} prefix 前缀
+         * @returns {boolean} 是否有效
+         */
+        function isValidPrefix(prefix) {
+            const invalidChars = /[\\/:*?"<>|]/;
+            return !invalidChars.test(prefix);
+        }
+
+        /**
+         * 选择文件夹并扫描图片
+         */
+        async function selectFolder() {
+            try {
+                if (!checkBrowserSupport()) {
+                    showToast('当前浏览器不支持文件系统操作，请使用 Chrome 或 Edge 浏览器', 'error');
+                    return;
+                }
+
+                const prefix = prefixInput.value.trim();
+                if (!prefix) {
+                    const confirmResult = confirm('未输入统一前缀，是否使用今天的日期作为前缀？');
+                    if (confirmResult) {
+                        prefixInput.value = getTodayDate();
+                    } else {
+                        return;
+                    }
+                }
+
+                folderHandle = await window.showDirectoryPicker({
+                    mode: 'readwrite'
+                });
+
+                imageFiles = [];
+                
+                for await (const [name, handle] of folderHandle.entries()) {
+                    if (handle.kind === 'file' && isImageFile(handle)) {
+                        imageFiles.push(handle);
+                    }
+                }
+
+                if (imageFiles.length === 0) {
+                    showToast('未找到任何图片文件', 'warning');
+                    folderInfo.classList.remove('show');
+                    startBtn.disabled = true;
+                    return;
+                }
+
+                imageFiles.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+                fileCountSpan.textContent = imageFiles.length;
+                folderInfo.classList.add('show');
+                startBtn.disabled = !prefixInput.value.trim();
+
+                showToast(`已找到 ${imageFiles.length} 个图片文件`, 'success');
+
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    showToast('选择文件夹失败：' + error.message, 'error');
+                }
+            }
+        }
+
+        /**
+         * 构建重命名映射表
+         * @param {string} prefix 前缀
+         * @returns {Array} 映射数组 [{ oldName, newName, handle }]
+         */
+        function buildRenameMap(prefix) {
+            const map = [];
+            
+            imageFiles.forEach((handle, index) => {
+                const ext = getFileExtension(handle.name);
+                const newName = `${prefix}_${String(index + 1).padStart(2, '0')}${ext}`;
+                map.push({
+                    oldName: handle.name,
+                    newName: newName,
+                    handle: handle
+                });
+            });
+
+            return map;
+        }
+
+        /**
+         * 执行回滚操作
+         * 将已重命名的文件恢复到原始名称
+         * renameMap 的键是新名称，值是旧名称
+         */
+        async function rollback() {
+            progressText.textContent = '正在回滚...';
+            
+            for (const [newName, oldName] of renameMap) {
+                try {
+                    const handle = await folderHandle.getFileHandle(newName);
+                    await handle.move(oldName);
+                } catch (error) {
+                    console.error('回滚失败:', error);
+                }
+            }
+
+            renameMap.clear();
+            showToast('已回滚所有文件', 'warning');
+        }
+
+        /**
+         * 检测名称冲突
+         * 检查生成的新名称是否与文件夹中已有的文件重名
+         * @param {Array} renameList 重命名列表
+         * @returns {boolean} 是否存在冲突
+         */
+        async function checkNameConflicts(renameList) {
+            const existingNames = new Set();
+            for await (const [name] of folderHandle.entries()) {
+                existingNames.add(name);
+            }
+
+            for (const item of renameList) {
+                if (existingNames.has(item.newName) && item.newName !== item.oldName) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * 获取今天的日期字符串（格式：YYYYMMDD）
+         * @returns {string} 日期字符串
+         */
+        function getTodayDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}${month}${day}`;
+        }
+
+        /**
+         * 执行重命名操作
+         */
+        async function startRename() {
+            const prefix = prefixInput.value.trim();
+            
+            if (!prefix) {
+                showToast('请输入统一前缀', 'warning');
+                return;
+            }
+
+            if (!isValidPrefix(prefix)) {
+                showToast('前缀包含无效字符，请移除 \\ / : * ? " < > | 等字符', 'error');
+                return;
+            }
+
+            if (!folderHandle) {
+                showToast('请先选择文件夹', 'warning');
+                return;
+            }
+
+            if (imageFiles.length > 100) {
+                const confirmResult = confirm('文件数量较多（超过100个），是否继续操作？');
+                if (!confirmResult) {
+                    return;
+                }
+            }
+
+            const renameList = buildRenameMap(prefix);
+
+            if (await checkNameConflicts(renameList)) {
+                const confirmResult = confirm('检测到可能存在文件名冲突。继续操作可能导致部分文件无法重命名，是否继续？');
+                if (!confirmResult) {
+                    return;
+                }
+            }
+
+            for (const handle of imageFiles) {
+                if (hasPrefixAndIndex(handle.name, prefix)) {
+                    const confirmResult = confirm(`检测到文件 "${handle.name}" 已包含前缀 "${prefix}" 和序号格式，可能已经被重命名过。继续操作可能导致文件名重复或混乱，是否继续？`);
+                    if (!confirmResult) {
+                        return;
+                    }
+                    break;
+                }
+            }
+
+            isProcessing = true;
+            stopRequested = false;
+            renameMap.clear();
+
+            selectFolderBtn.disabled = true;
+            prefixInput.disabled = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            progressContainer.classList.add('show');
+
+            const total = renameList.length;
+            let successCount = 0;
+
+            try {
+                for (let i = 0; i < total; i++) {
+                    if (stopRequested) {
+                        await rollback();
+                        progressText.textContent = '操作已终止';
+                        break;
+                    }
+
+                    const item = renameList[i];
+                    const progress = ((i + 1) / total) * 100;
+                    
+                    progressFill.style.width = `${progress}%`;
+                    progressText.textContent = `正在处理 ${i + 1}/${total}...`;
+
+                    try {
+                        await item.handle.move(item.newName);
+                        renameMap.set(item.newName, item.oldName);
+                        successCount++;
+                    } catch (error) {
+                        console.error('重命名失败:', error);
+                        showToast(`文件 "${item.oldName}" 重命名失败`, 'error');
+                    }
+
+                    if ((i + 1) % 10 === 0) {
+                        await new Promise(resolve => setTimeout(resolve, 30));
+                    }
+                }
+
+                if (!stopRequested) {
+                    progressText.textContent = `处理完成！成功 ${successCount}/${total} 个文件`;
+                    showToast(`成功重命名 ${successCount} 个文件`, 'success');
+                    stopBtn.disabled = renameMap.size === 0;
+                }
+
+            } catch (error) {
+                progressText.textContent = '处理出错';
+                showToast('处理过程中发生错误', 'error');
+                await rollback();
+            } finally {
+                isProcessing = false;
+                stopRequested = false;
+                
+                selectFolderBtn.disabled = false;
+                prefixInput.disabled = false;
+                
+                if (stopRequested || renameMap.size === 0) {
+                    stopBtn.disabled = true;
+                    imageFiles = [];
+                    folderHandle = null;
+                    folderInfo.classList.remove('show');
+                }
+            }
+        }
+
+        /**
+         * 恢复初始文件名
+         */
+        async function restoreNames() {
+            if (renameMap.size === 0) return;
+
+            const confirmResult = confirm('确定要恢复所有文件的原始名称吗？');
+            if (!confirmResult) {
+                return;
+            }
+
+            progressContainer.classList.add('show');
+            progressText.textContent = '正在恢复原始文件名...';
+            progressFill.style.width = '0%';
+
+            selectFolderBtn.disabled = true;
+            prefixInput.disabled = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = true;
+
+            let successCount = 0;
+            const total = renameMap.size;
+            let index = 0;
+
+            for (const [newName, oldName] of renameMap) {
+                try {
+                    const handle = await folderHandle.getFileHandle(newName);
+                    await handle.move(oldName);
+                    successCount++;
+                } catch (error) {
+                    console.error('恢复失败:', error);
+                    showToast(`文件 "${newName}" 恢复失败`, 'error');
+                }
+
+                index++;
+                progressFill.style.width = `${(index / total) * 100}%`;
+            }
+
+            renameMap.clear();
+            imageFiles = [];
+            folderHandle = null;
+            folderInfo.classList.remove('show');
+            progressText.textContent = `恢复完成！成功 ${successCount}/${total} 个文件`;
+            showToast(`成功恢复 ${successCount} 个文件的原始名称`, 'success');
+
+            selectFolderBtn.disabled = false;
+            prefixInput.disabled = false;
+        }
+
+        /**
+         * 事件监听
+         */
+        selectFolderBtn.addEventListener('click', selectFolder);
+        startBtn.addEventListener('click', startRename);
+        stopBtn.addEventListener('click', restoreNames);
+
+        prefixInput.addEventListener('input', () => {
+            startBtn.disabled = !prefixInput.value.trim() || imageFiles.length === 0;
+        });
+
+        // 页面加载时检查浏览器兼容性
+        checkBrowserSupport();
+    </script>
+</body>
+</html>
